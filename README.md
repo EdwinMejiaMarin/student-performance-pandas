@@ -1,74 +1,107 @@
-# Rendimiento estudiantil en exámenes: análisis exploratorio con pandas
+# Student Performance: Exploratory Analysis with pandas
 
-Análisis exploratorio de las notas de 1,000 estudiantes en matemáticas, lectura y escritura, y de los factores que se asocian con ellas: curso de preparación, tipo de almuerzo, educación de los padres, género y grupo.
+![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
+![pandas](https://img.shields.io/badge/pandas-EDA-150458?logo=pandas&logoColor=white)
+![SciPy](https://img.shields.io/badge/SciPy-Hypothesis%20Tests-8CAAE6?logo=scipy&logoColor=white)
 
-![Notas según el curso de preparación](images/03_curso_preparacion.png)
+![Average scores by test preparation course](images/03_curso_preparacion.png)
 
-## Objetivo
+Exploratory analysis of **1,000 students' math, reading and writing scores** and the factors associated with them: test preparation course, lunch type, parental education, gender and group. The goal is to show a clear, reproducible pandas workflow — data quality checks, feature creation, group comparisons with effect sizes and statistical tests, and cautious, actionable conclusions.
 
-Practicar y demostrar un flujo de análisis de datos con Python: revisar la calidad de los datos, crear variables nuevas, comparar grupos con medidas de resumen, tamaño del efecto y pruebas estadísticas, y comunicar los resultados con gráficos y conclusiones prudentes.
+---
 
-## Herramientas
+## Business question & KPIs
 
-- **Python 3**
-- **pandas y NumPy:** preparación y agregación de datos
-- **matplotlib y seaborn:** visualización
-- **SciPy:** pruebas estadísticas (t de Welch)
-- **Jupyter Notebook** en Visual Studio Code
+**Question:** which student and programme factors are associated with lower exam performance, and where should support be targeted?
 
-## Los datos
-
-- **Dataset:** *Student Performance in Exams*, 1,000 filas y 8 columnas: género, grupo, nivel educativo de los padres, tipo de almuerzo, curso de preparación y las notas de matemáticas, lectura y escritura.
-- **Calidad:** sin valores nulos ni filas duplicadas.
-
-## Preguntas y hallazgos
-
-| Pregunta | Hallazgo |
+| KPI | Why it matters |
 |---|---|
-| ¿Se asocia el curso de preparación con mejores notas? | Quienes lo completaron promedian 72.7 y quienes no, 65.0 (+7.6, efecto moderado). La diferencia es mayor en escritura (+9.9) y menor en matemáticas (+5.6). |
-| ¿Qué diferencia hay según el tipo de almuerzo? | Almuerzo estándar 70.8 frente a gratuito o reducido 62.2 (+8.6). Es la mayor brecha y se concentra en matemáticas (+11.1). |
-| ¿Cómo influye la educación de los padres? | El promedio sube de 63.1 (secundaria completa) a 73.6 (maestría), aunque no de forma estrictamente creciente: "some high school" (65.1) supera a "high school" (63.1). |
-| ¿Hay diferencias por género? | Las mujeres puntúan más en lectura (+7.1) y escritura (+9.2); los hombres, en matemáticas (+5.1). En el promedio, las mujeres superan a los hombres por 3.7 puntos (efecto pequeño). |
-| ¿Y por grupo? | Los promedios van de 63.0 (grupo A) a 72.8 (grupo E), con grupos de entre 89 y 319 estudiantes. |
-| ¿Se combinan los factores? | Sí. Con almuerzo gratuito y sin curso, el promedio es 58.9; con almuerzo estándar y con curso, 75.5. Quienes tienen almuerzo gratuito y completaron el curso (67.8) quedan casi al nivel de quienes tienen almuerzo estándar y no lo hicieron (68.3). |
-| ¿Qué proporción tiene un promedio menor a 60? | 35.0% sin curso y 16.8% con curso; 43.7% con almuerzo gratuito y 20.2% con estándar; 33.4% en hombres y 23.9% en mujeres. |
-| ¿Cómo se relacionan las materias? | Lectura y escritura casi van juntas (correlación 0.95); matemáticas se relaciona con ambas entre 0.80 y 0.82. |
-| ¿Hay valores atípicos? | Entre 5 y 8 por materia, todos en el extremo bajo. Un estudiante tiene 0 en matemáticas. Se conservaron, al no poder confirmar si son errores. |
-| ¿Cómo es el 10% con mejores notas frente al 10% con peores? | Entre los mejores, el 56.9% hizo el curso, el 87.3% tiene almuerzo estándar y el 34.3% tiene padres con licenciatura o más. Entre los peores, 18.0%, 40.0% y 9.0%. |
+| Average score by subject | Overall performance level |
+| % of students below 60 | Early-warning / remediation rate |
+| Gap between groups | Size and practical relevance of disparities |
+| Welch t-test + Cohen's d | Statistical significance and magnitude of gaps |
 
-Todas las diferencias entre grupos de curso, almuerzo y género tienen un p-valor menor a 0.001 en la prueba t de Welch. El tamaño del efecto (d de Cohen) va de pequeño (0.26 en género) a moderado (0.63 en almuerzo).
+The data is **observational**: findings describe associations, not the causal effect of any programme.
 
-### Algunos gráficos
+---
+
+## Results at a glance
+
+| Factor | Finding |
+|---|---|
+| **Test preparation course** | Completed **72.7** vs none **65.0** (+7.6 points, moderate effect). Largest gain in writing (+9.9), smallest in math (+5.6). |
+| **Lunch type** | Standard **70.8** vs free/reduced **62.2** (+8.6 points, largest gap, d = 0.63), concentrated in **math (+11.1)**. |
+| **Parental education** | Averages rise from **63.1** (high school) to **73.6** (master's), but not strictly monotonic: "some high school" (65.1) is above "high school" (63.1). |
+| **Gender** | Women score higher in reading (+7.1) and writing (+9.2); men score higher in math (+5.1). Overall average: women +3.7 (small effect, d = 0.26). |
+| **Group** | Averages range from **63.0** (group A) to **72.8** (group E); group sizes 89–319. |
+| **Combined risk** | Free/reduced lunch + no course = **58.9** average; standard lunch + completed course = **75.5**. Free lunch + course (67.8) is nearly equal to standard lunch + no course (68.3). |
+| **Below 60** | **35.0%** without course vs **16.8%** with course; **43.7%** free/reduced lunch vs **20.2%** standard; **33.4%** men vs **23.9%** women. |
+| **Top vs bottom 10%** | Top decile: 56.9% took the course, 87.3% standard lunch, 34.3% parents with bachelor's+. Bottom decile: 18.0%, 40.0%, 9.0%. |
+| **Correlations** | Reading–writing **0.95**; math correlates 0.80–0.82 with both. |
+| **Outliers** | 5–8 low-score outliers per subject, including one math score of 0; retained because they could not be confirmed as errors. |
+
+All course, lunch and gender differences have **p < 0.001** (Welch's t-test) with **Cohen's d from 0.26 (gender) to 0.63 (lunch)**. Data quality: 1,000 rows × 8 columns, **no missing values or duplicate rows**.
+
+---
+
+## Recommendations
+
+1. **Expand access to test preparation**, prioritising students on free/reduced lunch — they have both the lowest average and the largest gain potential. A pilot with randomised enrolment would confirm the causal effect.
+2. **Target math support** for free/reduced-lunch students (largest subject gap, +11.1 points) and monitor reading/writing for students with lower preparation access.
+3. **Use subject-level gaps, not labels:** women average higher in reading/writing and men in math, with small-to-moderate average gaps; offer subject-specific support without lowering expectations for any group.
+4. **Track “% below 60” as an early-warning KPI** and combine lunch status + course participation to find the highest-risk students (58.9 average when both risk factors are present).
+5. **Engage parents/families** where parental education is lower, while remembering that "some high school" outperformed "high school" — the relationship is not deterministic.
+
+---
+
+## Limitations & next steps
+
+- **Observational, single snapshot:** 1,000 students, no attendance, teacher, school or family-income data; course participation may be self-selected, so associations are not causal effects.
+- **Public Kaggle dataset** (“Student Performance in Exams”); results may not generalise to other schools or countries.
+- **Outliers retained** and no adjustment for multiple comparisons; p-values are small partly because of the sample size, so effect sizes matter more.
+- **Next steps:** multiple regression / ANOVA controlling for factors simultaneously, confidence intervals, a randomised prep-course pilot, and longitudinal tracking of the same students.
+
+---
+
+## Repository structure
+
+```text
+student-performance-pandas/
+├── analisis_rendimiento_estudiantil.ipynb
+├── StudentsPerformance.csv
+├── requirements.txt
+├── images/
+│   ├── 01_distribucion_notas.png
+│   ├── 02_categorias.png
+│   ├── 03_curso_preparacion.png
+│   ├── 04_almuerzo.png
+│   ├── 05_educacion_padres.png
+│   ├── 06_genero.png
+│   ├── 07_grupos.png
+│   ├── 08_almuerzo_y_curso.png
+│   ├── 09_reprobacion.png
+│   └── 10_correlacion.png
+└── README.md
+```
+
+## How to run
+
+```bash
+pip install -r requirements.txt
+jupyter notebook analisis_rendimiento_estudiantil.ipynb
+```
+
+Run the notebook from the repository root. It reads `StudentsPerformance.csv` from the root and saves charts to `images/`. Notebook content is in Spanish; this README summarises the findings in English.
 
 | | |
 |---|---|
-| ![Almuerzo](images/04_almuerzo.png) | ![Reprobación](images/09_reprobacion.png) |
-| ![Almuerzo y curso](images/08_almuerzo_y_curso.png) | ![Correlación](images/10_correlacion.png) |
+| ![Lunch](images/04_almuerzo.png) | ![Below 60](images/09_reprobacion.png) |
+| ![Lunch and course](images/08_almuerzo_y_curso.png) | ![Correlation](images/10_correlacion.png) |
 
-## Cómo ejecutarlo
+## Stack
 
-1. Clona o descarga el repositorio y ábrelo como carpeta en **Visual Studio Code** (con las extensiones de Python y Jupyter).
-2. Instala las dependencias:
-   ```bash
-   pip install -r requirements.txt
-   ```
-3. Abre `notebooks/analisis_rendimiento_estudiantil.ipynb`, elige el kernel de Python arriba a la derecha (*Select Kernel*) y pulsa **Run All**.
+Python 3 · pandas · NumPy · matplotlib · seaborn · SciPy (Welch t-test, Cohen's d) · Jupyter Notebook / VS Code
 
-El notebook lee los datos con la ruta relativa `../data/StudentsPerformance.csv` y guarda los gráficos en `images/`.
+## Author
 
-## Estructura del repositorio
-
-```
-├── README.md
-├── requirements.txt
-├── data/
-│   └── StudentsPerformance.csv
-├── notebooks/
-│   └── analisis_rendimiento_estudiantil.ipynb
-└── images/
-    └── (gráficos generados por el notebook)
-```
-
-## Autor
-
-**[Edwin Mejia]** · [LinkedIn](https://www.linkedin.com/in/edwin-andres-mejia-marin-6a3646368/) · [edwin.mejia@utp.edu.co]· [edwinandresmejiamarin@gmail.com]
+**Edwin Mejía** — [@EdwinMejiaMarin](https://github.com/EdwinMejiaMarin) · [LinkedIn](https://www.linkedin.com/in/edwin-andres-mejia-marin-6a3646368/) · edwinandresmejiamarin@gmail.com
